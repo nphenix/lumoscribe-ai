@@ -1,0 +1,85 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+*.cache
+
+# 用户文档（不提交到Gitee）
+user-docs/
+local-docs/
+generated-docs/
+
+# 文档资源文件
+assets/videos/
+assets/large-files/
+
+# 环境配置文件
+.env
+.env.local
+.env.*.local
+
+# 密钥文件
+*.pem
+*.key
+*.crt
+*.cert
+
+# 测试数据
+test_data/
+sample_data/
+
+# CI/CD缓存
+.gitee/cache/
+pip-cache/
+
+# Ansible临时文件
+.retry
+ansible.log

@@ -1,0 +1,39 @@
+# Lumoscribe AI Conda 环境配置
+# Python 3.14 + 开发工具 + 项目依赖
+
+name: lumoscribe-ai
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  # Python 版本
+  - python=3.14
+  
+  # 核心开发工具
+  - pip
+  - setuptools
+  
+  # 代码质量工具
+  - pip:
+    - black==23.1.0
+    - flake8==6.0.0
+    - mypy==1.0.1
+    - safety==3.0.4
+    - bandit==1.7.5
+    - pytest==7.2.1
+    - coverage==7.0.5
+    
+  # 项目核心依赖
+  - pip:
+    - numpy>=1.21.0
+    - pandas>=1.3.0
+    - requests>=2.25.0
+    
+  # AI框架依赖（根据实际需要添加）
+  # - pip:
+  #   - torch>=1.9.0
+  #   - transformers>=4.0.0
+  #   - langchain>=0.0.100
+  
+  # 文档工具
+  - nodejs>=16.0.0

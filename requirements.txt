@@ -1,0 +1,70 @@
+# Lumoscribe AI 核心依赖
+# AI和机器学习框架
+langchain==1.0.0
+tensorflow==2.15.0
+torch==2.1.0
+transformers==4.35.0
+sentence-transformers==2.2.5
+
+# OCR相关
+paddleocr==2.7.0.3
+opencv-python==4.8.1.78
+Pillow==10.1.0
+paddlepaddle==2.5.2
+
+# Web框架和API
+flask==3.0.0
+fastapi==0.104.1
+uvicorn==0.24.0
+requests==2.31.0
+
+# 数据库
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+redis==5.0.1
+
+# 配置管理
+python-dotenv==1.0.0
+pyyaml==6.0.1
+configparser==6.0.0
+
+# 日志和监控
+structlog==23.2.0
+prometheus-client==0.17.1
+sentry-sdk==1.39.1
+
+# 测试框架
+pytest==7.4.3
+pytest-cov==4.1.0
+unittest-xml-reporting==3.2.0
+
+# 代码质量
+black==23.11.0
+flake8==6.1.0
+mypy==1.7.0
+bandit==1.7.5
+
+# 安全
+safety==3.0.4
+cryptography==42.0.4
+pyjwt==2.8.0
+
+# 文档生成
+mkdocs==1.5.0
+sphinx==7.3.7
+markdown==3.5.1
+
+# 网络和消息队列
+celery==5.3.4
+kombu==5.3.4
+amqp==5.1.1
+
+# 工具库
+click==8.1.7
+tqdm==4.66.1
+python-dateutil==2.8.2
+pydantic==2.5.0
+
+# 开发工具
+jupyter==1.0.0
+ipython==8.17.2

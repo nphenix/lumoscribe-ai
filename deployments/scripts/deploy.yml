@@ -1,0 +1,99 @@
+---
+# Ansible部署脚本
+- name: 部署Lumoscribe AI服务
+  hosts: "{{ env }}"
+  become: yes
+  vars:
+    project_name: "lumoscribe-ai"
+    project_dir: "/opt/{{ project_name }}"
+    venv_dir: "{{ project_dir }}/venv"
+    services:
+      - rag-service
+      - ocr-service
+      - mcp-service
+      - doc-generator
+
+  pre_tasks:
+    - name: 确保项目目录存在
+      file:
+        path: "{{ project_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: 确保虚拟环境目录存在
+      file:
+        path: "{{ venv_dir }}"
+        state: directory
+        mode: '0755'
+
+  tasks:
+    - name: 检出代码
+      git:
+        repo: 'https://gitee.com/your-org/lumoscribe-ai.git'
+        dest: "{{ project_dir }}"
+        version: main
+        update: yes
+
+    - name: 创建Python虚拟环境
+      pip:
+        requirements: "{{ project_dir }}/requirements.txt"
+        virtualenv: "{{ venv_dir }}"
+        virtualenv_command: /usr/bin/python3 -m venv
+
+    - name: 安装服务包
+      pip:
+        name: "{{ item }}"
+        virtualenv: "{{ venv_dir }}"
+        extra_args: "--index-url {{ private_pypi_url | default('https://pypi.org/simple') }}"
+      loop: "{{ services }}"
+
+    - name: 配置Supervisor
+      template:
+        src: supervisor.conf.j2
+        dest: /etc/supervisor/conf.d/{{ project_name }}.conf
+      notify: restart supervisor
+
+    - name: 配置环境变量
+      template:
+        src: env.conf.j2
+        dest: "{{ project_dir }}/.env"
+      vars:
+        env_file: "{{ project_dir }}/.env"
+
+    - name: 启动服务
+      supervisorctl:
+        name: "{{ project_name }}-{{ item }}"
+        state: started
+      loop: "{{ services }}"
+
+    - name: 验证服务状态
+      uri:
+        url: "http://localhost:{{ item.port }}/health"
+        timeout: 10
+        status_code: 200
+      loop:
+        - { name: "rag-service", port: 8080 }
+        - { name: "ocr-service", port: 8081 }
+        - { name: "mcp-service", port: 8082 }
+        - { name: "doc-generator", port: 8083 }
+      retries: 3
+      delay: 5
+
+  handlers:
+    - name: restart supervisor
+      service:
+        name: supervisor
+        state: restarted
+
+  post_tasks:
+    - name: 记录部署日志
+      shell: |
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - 部署完成 - {{ env }}" >> /var/log/{{ project_name }}/deploy.log
+      args:
+        creates: /var/log/{{ project_name }}
+
+    - name: 确保日志目录存在
+      file:
+        path: /var/log/{{ project_name }}
+        state: directory
+        mode: '0755'

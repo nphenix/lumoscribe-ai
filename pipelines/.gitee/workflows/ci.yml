@@ -1,0 +1,174 @@
+name: AI文档系统CI流水线
+on:
+  push:
+    branches: 
+      - main
+      - develop
+      - feature/*
+      - release/*
+      - hotfix/*
+  pull_request:
+    branches: 
+      - main
+      - develop
+
+env:
+  PYTHON_VERSION: "3.9"
+  WORK_DIR: "${{ github.workspace }}"
+
+jobs:
+  # 代码质量检查
+  code-quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [rag-service, ocr-service, mcp-service, doc-generator]
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v2
+    
+    - name: 设置Python环境
+      uses: actions/setup-python@v2
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: 安装依赖
+      run: |
+        cd services/${{ matrix.service }}
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install flake8 black mypy
+    
+    - name: 代码格式检查
+      run: |
+        cd services/${{ matrix.service }}
+        black --check .
+    
+    - name: 代码质量检查
+      run: |
+        cd services/${{ matrix.service }}
+        flake8 . --max-line-length=88 --extend-ignore=E203,W503
+    
+    - name: 类型检查
+      run: |
+        cd services/${{ matrix.service }}
+        mypy .
+
+  # 单元测试
+  unit-tests:
+    needs: code-quality
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [rag-service, ocr-service, mcp-service, doc-generator]
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v2
+    
+    - name: 设置Python环境
+      uses: actions/setup-python@v2
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: 安装依赖
+      run: |
+        cd services/${{ matrix.service }}
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pytest coverage
+    
+    - name: 运行单元测试
+      run: |
+        cd services/${{ matrix.service }}
+        pytest tests/ --cov=./ --cov-report=xml --cov-report=html
+    
+    - name: 上传测试报告
+      uses: actions/upload-artifact@v2
+      with:
+        name: test-results-${{ matrix.service }}
+        path: |
+          services/${{ matrix.service }}/htmlcov/
+          services/${{ matrix.service }}/coverage.xml
+
+  # 安全扫描
+  security-scan:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v2
+    
+    - name: 安装安全工具
+      run: |
+        python -m pip install --upgrade pip
+        pip install safety bandit
+    
+    - name: 依赖包漏洞扫描
+      run: |
+        safety check --short-report
+    
+    - name: 代码安全扫描
+      run: |
+        bandit -r . -f json -o bandit-report.json
+    
+    - name: 上传安全报告
+      uses: actions/upload-artifact@v2
+      with:
+        name: security-report
+        path: bandit-report.json
+
+  # 构建Python包
+  build-packages:
+    needs: security-scan
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v2
+    
+    - name: 设置Python环境
+      uses: actions/setup-python@v2
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+    
+    - name: 构建Python包
+      run: |
+        for service in services/*/; do
+          echo "Building package for $(basename $service)"
+          cd "$service"
+          python setup.py bdist_wheel
+          cd ../..
+        done
+    
+    - name: 上传构建产物
+      uses: actions/upload-artifact@v2
+      with:
+        name: python-packages
+        path: |
+          services/*/dist/
+
+  # 文档验证
+  docs-validation:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && contains(github.event.head_commit.modified, 'docs/')
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v2
+    
+    - name: 安装文档工具
+      run: |
+        python -m pip install --upgrade pip
+        pip install markdownlint-cli markdown-link-check
+    
+    - name: 验证文档格式
+      run: |
+        find docs/ -name "*.md" -exec markdownlint {} \;
+    
+    - name: 检查文档链接
+      run: |
+        find docs/ -name "*.md" -exec markdown-link-check {} \;
