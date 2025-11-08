@@ -1,0 +1,137 @@
+{
+  "mcpServers": {
+       "task-update-monitor": {
+      "name": "Task Update Monitor Server",
+      "description": "任务更新监控：确保TODO列表及时更新",
+      "version": "1.0.0",
+      "author": "于海",
+      "email": "18210768480@139.com",
+      "rules": [
+        {
+          "name": "task_update_monitor_rule",
+          "path": "task_update_monitor_rule.py",
+          "description": "监控TODO列表的更新频率和任务状态准确性",
+          "enabled": true,
+          "priority": 105,
+          "condaEnvironment": "E:\\Lumoscribe AI\\venv\\envs\\lumoscribe-ai",
+          "warningMessage": "📅 提醒：检测到TODO列表可能需要更新，请检查任务状态是否准确",
+          "monitoredFiles": [
+            "docs/PROCESS_CONTROL/PROJECT_TODOS.md"
+          ],
+          "checkFrequency": "daily",
+          "lastUpdatedField": true
+        }
+      ],
+      "filePatterns": [
+        "*.md"
+      ],
+      "includePaths": [
+        "docs/PROCESS_CONTROL/"
+      ],
+      "excludePaths": []
+    },
+    "global-document-control": {
+      "name": "Global Document Control Server",
+      "description": "全局规则：过程控制文档和测试验证代码不创建在主仓库中",
+      "version": "1.0.0",
+      "author": "于海",
+      "email": "18210768480@139.com",
+      "rules": [
+        {
+          "name": "global_document_control_rule",
+          "path": "global_document_control_rule.py",
+          "description": "阻止过程控制文档和测试验证代码创建在主仓库公开目录中",
+          "enabled": true,
+          "priority": 110,
+          "condaEnvironment": "E:\\Lumoscribe AI\\venv\\envs\\lumoscribe-ai",
+          "warningMessage": "⚠️ 警告：过程控制文档和测试验证代码不应放在主仓库的公开目录中，请使用专用的私有目录",
+          "restrictedPaths": [
+            "docs/",
+            "services/",
+            "lumoscribe/",
+            "monitoring/",
+            "pipelines/",
+            "deployments/"
+          ],
+          "allowedPaths": [
+            "docs/PROCESS_CONTROL/",
+            "docs/TEST_VERIFICATION/",
+            "devops/process-control/",
+            "devops/test-verification/"
+          ]
+        }
+      ],
+      "filePatterns": [
+        "*.md",
+        "*.txt",
+        "*.py",
+        "*.sh",
+        "*.yml",
+        "*.yaml"
+      ],
+      "includePaths": [
+        "docs/PROCESS_CONTROL/",
+        "docs/TEST_VERIFICATION/",
+        "devops/process-control/",
+        "devops/test-verification/"
+      ],
+      "excludePaths": [
+        "docs/",
+        "services/",
+        "lumoscribe/",
+        "monitoring/",
+        "pipelines/",
+        "deployments/"
+      ]
+    },
+    "author-replacement": {
+      "name": "Author Replacement Server",
+      "description": "自动检测和替换文档中的作者信息",
+      "version": "1.0.0",
+      "author": "于海",
+      "email": "18210768480@139.com",
+      "rules": [
+        {
+          "name": "author_replacement_rule",
+          "path": "author_replacement_rule.py",
+          "description": "将文档中的'kilo code'替换为'于海'，支持PowerShell友好命令",
+          "enabled": true,
+          "priority": 100,
+          "condaEnvironment": "E:\\Lumoscribe AI\\venv\\envs\\lumoscribe-ai",
+          "powerShellFriendly": true
+        },
+        {
+          "name": "document_structure_rule",
+          "path": "document_structure_rule.py",
+          "description": "管理项目文档结构，确保文档组织的合理性和一致性",
+          "enabled": true,
+          "priority": 90,
+          "condaEnvironment": "E:\\Lumoscribe AI\\venv\\envs\\lumoscribe-ai",
+          "features": {
+            "archive_management": true,
+            "structure_analysis": true,
+            "navigation_suggestions": true,
+            "large_document_detection": true
+          }
+        }
+      ],
+      "filePatterns": [
+        "*.md",
+        "*.txt",
+        "*.rst"
+      ],
+      "includePaths": [
+        "docs/核心文档体系/",
+        "docs/详细设计文档体系/",
+        "docs/开发与运维/"
+      ],
+      "excludePaths": [
+        "docs/ARCHIVE/",
+        "docs/导航文件/",
+        "docs/PROCESS_CONTROL/",
+        "docs/TEST_VERIFICATION/"
+      ]
+    }
+  }
+  
+}

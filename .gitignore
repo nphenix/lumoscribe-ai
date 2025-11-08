@@ -17,6 +17,7 @@ sdist/
 var/
 wheels/
 *.egg-info/
+.installed.cfg
 *.egg
 MANIFEST
 
@@ -24,15 +25,15 @@ MANIFEST
 venv/
 env/
 ENV/
+.venv/
+.env
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# Jupyter Notebook
-.ipynb_checkpoints
+*~
 
 # OS
 .DS_Store
@@ -43,43 +44,208 @@ ENV/
 ehthumbs.db
 Thumbs.db
 
-# 日志文件
+# Logs
 *.log
 logs/
 
-# 临时文件
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# nyc test coverage
+.nyc_output
+
+# Grunt intermediate storage
+.grunt
+
+# Bower dependency directory
+bower_components
+
+# node-waf configuration
+.lock-wscript
+
+# Compiled binary addons
+build/Release
+
+# Dependency directories
+node_modules/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# dotenv environment variables file
+.env
+
+# next.js build output
+.next
+
+# nuxt.js build output
+.nuxt
+
+# vuepress build output
+.vuepress/dist
+
+# Serverless directories
+.serverless
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Chrome extensions
+crx/
+
+# Lumoscribe AI specific
+lumoscribe-ai/lumoscribe.db
+lumoscribe-ai/.env
+lumoscribe-ai/data/knowledge_base.db/
+lumoscribe-ai/data/metadata_cache/
+lumoscribe-ai/data/metadata_index/
+lumoscribe-ai/data/text_index/
+lumoscribe-ai/data/vector_store/
+lumoscribe-ai/logs/
+lumoscribe-ai/config/local_config.json
+lumoscribe-ai/config/deployment_config.yaml
+
+# Ollama models
+ollama_models/
+
+# Test data
+test_data/
+test_output/
+
+# Temporary files
 *.tmp
 *.temp
-*.cache
+.tmp/
+.temp/
 
-# 用户文档（不提交到Gitee）
-user-docs/
-local-docs/
-generated-docs/
+# Backup files
+*.bak
+*.backup
+*.orig
 
-# 文档资源文件
-assets/videos/
-assets/large-files/
+# Docker
+.dockerignore
 
-# 环境配置文件
+# Documentation build
+docs/_build/
+docs/.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# celery beat schedule file
+celerybeat-schedule
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
 .env
-.env.local
-.env.*.local
+.venv
+env/
+venv/
+ENV/
+env.bak
+venv.bak
 
-# 密钥文件
-*.pem
-*.key
-*.crt
-*.cert
+# Spyder project settings
+.spyderproject
+.spyproject
 
-# 测试数据
-test_data/
-sample_data/
+# Rope project settings
+.ropeproject
 
-# CI/CD缓存
-.gitee/cache/
-pip-cache/
+# mkdocs documentation
+/site
 
-# Ansible临时文件
-.retry
-ansible.log
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+.idea/
+
+# Ruff cache
+.ruff_cache
+
+# Black cache
+.black_cache/
+
+# isort cache
+.isort_cache/
+
+# pytest cache
+.pytest_cache/
+
+# tox
+.tox/
+
+# Maven
+target/
+
+# Gradle
+.gradle/
+build/
+
+# MSBuild
+bin/
+obj/
+
+# Windows installer
+*.msi
+*.msm
+*.msp
+*.cab
+
+# Windows shortcuts
+*.lnk
+
+# macOS
+*.DS_Store
+.AppleDouble
+.LSOverride
+.Icon
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini

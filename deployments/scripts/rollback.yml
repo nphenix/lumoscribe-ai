@@ -1,0 +1,101 @@
+---
+# Ansible回滚脚本
+- name: Lumoscribe AI服务回滚
+  hosts: "{{ env }}"
+  become: yes
+  vars:
+    project_name: "lumoscribe-ai"
+    project_dir: "/opt/{{ project_name }}"
+    backup_dir: "/opt/{{ project_name }}_backup"
+
+  pre_tasks:
+    - name: 检查备份目录是否存在
+      stat:
+        path: "{{ backup_dir }}"
+      register: backup_stat
+
+    - name: 验证备份可用性
+      fail:
+        msg: "备份目录不存在，无法执行回滚"
+      when: not backup_stat.stat.exists
+
+  tasks:
+    - name: 停止所有服务
+      supervisorctl:
+        name: "{{ project_name }}-{{ item }}"
+        state: stopped
+      loop: "{{ services }}"
+      ignore_errors: yes
+
+    - name: 恢复代码备份
+      shell: |
+        rm -rf {{ project_dir }}
+        cp -r {{ backup_dir }} {{ project_dir }}
+      args:
+        creates: "{{ project_dir }}"
+
+    - name: 重建Python虚拟环境
+      pip:
+        requirements: "{{ project_dir }}/requirements.txt"
+        virtualenv: "{{ project_dir }}/venv"
+        virtualenv_command: /usr/bin/python3 -m venv
+
+    - name: 重新安装服务
+      pip:
+        name: "{{ project_dir }}/services/{{ item }}"
+        virtualenv: "{{ project_dir }}/venv"
+        editable: yes
+      loop: "{{ services }}"
+
+    - name: 重新配置Supervisor
+      template:
+        src: supervisor.conf.j2
+        dest: /etc/supervisor/conf.d/{{ project_name }}.conf
+      notify: restart supervisor
+
+    - name: 重新配置环境变量
+      template:
+        src: env.conf.j2
+        dest: "{{ project_dir }}/.env"
+
+    - name: 启动服务
+      supervisorctl:
+        name: "{{ project_name }}-{{ item }}"
+        state: started
+      loop: "{{ services }}"
+
+    - name: 验证服务状态
+      uri:
+        url: "http://localhost:{{ item.port }}/health"
+        timeout: 10
+        status_code: 200
+      loop:
+        - { name: "rag-service", port: "{{ rag_service_port | default(8080) }}" }
+        - { name: "ocr-service", port: "{{ ocr_service_port | default(8081) }}" }
+        - { name: "mcp-service", port: "{{ mcp_service_port | default(8082) }}" }
+        - { name: "doc-generator", port: "{{ doc_service_port | default(8083) }}" }
+      retries: 3
+      delay: 10
+
+    - name: 清理临时文件
+      shell: |
+        rm -rf {{ backup_dir }}
+
+    - name: 记录回滚日志
+      shell: |
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - 回滚完成 - {{ env }}" >> /var/log/{{ project_name }}/rollback.log
+
+  handlers:
+    - name: restart supervisor
+      service:
+        name: supervisor
+        state: restarted
+
+  post_tasks:
+    - name: 发送回滚通知
+      shell: |
+        echo "Lumoscribe AI {{ env }} 环境回滚完成" | \
+        curl -X POST -H 'Content-type: application/json' \
+        --data '{"text":"Lumoscribe AI {{ env }} 环境回滚完成"}' \
+        {{ notification_webhook | default('') }}
+      when: notification_webhook is defined

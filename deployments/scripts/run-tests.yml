@@ -1,0 +1,106 @@
+---
+# Ansible集成测试脚本
+- name: 运行Lumoscribe AI集成测试
+  hosts: "{{ env }}"
+  become: yes
+  vars:
+    project_name: "lumoscribe-ai"
+    project_dir: "/opt/{{ project_name }}"
+    test_timeout: 60
+
+  pre_tasks:
+    - name: 等待服务启动
+      shell: sleep 10
+      when: env == "test"
+
+  tasks:
+    - name: 检查RAG服务健康状态
+      uri:
+        url: "http://localhost:{{ rag_service_port | default(8080) }}/health"
+        timeout: 10
+        status_code: 200
+      register: rag_health
+      retries: 6
+      delay: 10
+      until: rag_health.status == 200
+
+    - name: 检查OCR服务健康状态
+      uri:
+        url: "http://localhost:{{ ocr_service_port | default(8081) }}/health"
+        timeout: 10
+        status_code: 200
+      register: ocr_health
+      retries: 6
+      delay: 10
+      until: ocr_health.status == 200
+
+    - name: 检查MCP服务健康状态
+      uri:
+        url: "http://localhost:{{ mcp_service_port | default(8082) }}/health"
+        timeout: 10
+        status_code: 200
+      register: mcp_health
+      retries: 6
+      delay: 10
+      until: mcp_health.status == 200
+
+    - name: 检查文档生成服务健康状态
+      uri:
+        url: "http://localhost:{{ doc_service_port | default(8083) }}/health"
+        timeout: 10
+        status_code: 200
+      register: doc_health
+      retries: 6
+      delay: 10
+      until: doc_health.status == 200
+
+    - name: 测试RAG服务基础功能
+      uri:
+        url: "http://localhost:{{ rag_service_port | default(8080) }}/api/v1/rag/health"
+        method: GET
+        timeout: 10
+        status_code: 200
+      register: rag_functional
+      when: rag_health.status == 200
+
+    - name: 测试OCR服务基础功能
+      uri:
+        url: "http://localhost:{{ ocr_service_port | default(8081) }}/api/v1/ocr/test"
+        method: GET
+        timeout: 10
+        status_code: 200
+      register: ocr_functional
+      when: ocr_health.status == 200
+
+    - name: 验证服务间通信
+      shell: |
+        curl -f http://localhost:{{ rag_service_port | default(8080) }}/api/v1/rag/health && \
+        curl -f http://localhost:{{ ocr_service_port | default(8081) }}/api/v1/ocr/test
+      timeout: 30
+      register: inter_service_test
+      when:
+        - rag_health.status == 200
+        - ocr_health.status == 200
+
+    - name: 记录集成测试结果
+      shell: |
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - 集成测试结果:" >> /var/log/{{ project_name }}/integration-test.log
+        echo "RAG服务: {{ rag_health.status if rag_health is defined else '未测试' }}" >> /var/log/{{ project_name }}/integration-test.log
+        echo "OCR服务: {{ ocr_health.status if ocr_health is defined else '未测试' }}" >> /var/log/{{ project_name }}/integration-test.log
+        echo "MCP服务: {{ mcp_health.status if mcp_health is defined else '未测试' }}" >> /var/log/{{ project_name }}/integration-test.log
+        echo "文档服务: {{ doc_health.status if doc_health is defined else '未测试' }}" >> /var/log/{{ project_name }}/integration-test.log
+      args:
+        creates: /var/log/{{ project_name }}/integration-test.log
+
+  handlers:
+    - name: 重启所有服务
+      shell: |
+        supervisorctl restart {{ project_name }}-rag-service
+        supervisorctl restart {{ project_name }}-ocr-service
+        supervisorctl restart {{ project_name }}-mcp-service
+        supervisorctl restart {{ project_name }}-doc-generator
+      when: 
+        - rag_health.status != 200 or
+        - ocr_health.status != 200 or
+        - mcp_health.status != 200 or
+        - doc_health.status != 200

@@ -1,0 +1,22 @@
+[Unit]
+Description=Prometheus
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+Type=simple
+ExecStart=/opt/monitoring/prometheus/prometheus \
+    --config.file=/opt/monitoring/prometheus/prometheus.yml \
+    --storage.tsdb.path=/opt/monitoring/prometheus/data \
+    --web.console.libraries=/opt/monitoring/prometheus/console_libraries \
+    --web.console.templates=/opt/monitoring/prometheus/consoles \
+    --web.listen-address=127.0.0.1:{{ prometheus_port }} \
+    --web.enable-lifecycle
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

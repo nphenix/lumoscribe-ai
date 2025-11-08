@@ -1,0 +1,12 @@
+# Conda 配置文件
+# 确保项目使用正确的conda环境
+
+# 设置默认环境为项目环境
+changeps1: false
+
+# 环境目录配置
+envs_dirs:
+  - E:\Lumoscribe AI\venv
+
+# 设置默认环境（如果存在）
+# 注意：这个设置需要在激活时手动指定

@@ -1,0 +1,10 @@
+---
+alwaysApply: true
+notes: |
+  若在每次对话时均需要触发此规则，请将上方的"alwaysApply: false"中的false改为true。
+  如本规则不需要跟随项目进行commit，请在.gitignore文件中添加该规则文件。
+  查看[规则配置说明](https://www.codeflicker.ai/docs/feats/corefeat/rules.html)
+---
+1、本项目的conda环境名是lumoscribe-ai，请使用conda环境测试。
+2、本项目在windows环境下开发，请使用windows友好的shell命令。
+3、本项目在windows环境下开发，请使用GBK编码

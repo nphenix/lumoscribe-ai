@@ -1,0 +1,95 @@
+name: 🐛 Bug Report
+description: 报告一个 bug 来帮助我们改进项目
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢您报告 bug！这有助于我们改进 Lumoscribe AI 项目。
+
+  - type: input
+    id: contact
+    attributes:
+      label: 联系方式
+      description: 如何联系您了解更多信息？（可选）
+    validations:
+      required: false
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么？
+      description: 请详细描述您遇到的问题
+      placeholder: 请描述您遇到的问题...
+      value: "发生了一个意外情况..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      description: 您期望发生什么？
+      placeholder: 请描述您期望的行为...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重现步骤
+      description: 请提供重现此 bug 的步骤
+      placeholder: |
+        1. 运行 `python lumoscribe-ai/run.py start`
+        2. 执行 `python cli/gjb438c_batch_generator.py`
+        3. 点击 "处理" 按钮
+        4. 看到错误...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本信息
+      description: 您使用的是哪个版本？
+      placeholder: 例如: main, v1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      description: 您使用的是哪个操作系统？
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 错误日志
+      description: 请粘贴相关的错误日志或堆栈跟踪
+      render: shell
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图
+      description: 如果适用，请添加截图来帮助解释您的问题
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: 行为准则
+      description: 通过提交此 issue，您同意遵循我们的 [行为准则](../CODE_OF_CONDUCT.md)
+      options:
+        - label: 我同意遵循此项目的行为准则
+          required: true

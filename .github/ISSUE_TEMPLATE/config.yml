@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 一般性问题讨论
+    url: https://github.com/nphenix/Lumoscribe-AI/discussions
+    about: 如果您有一般性问题或想参与讨论，请使用 Discussions 功能
+  - name: ❓ 寻求帮助
+    url: https://github.com/nphenix/Lumoscribe-AI/issues/new?assignees=&labels=question&template=bug_report.yml
+    about: 如果您需要帮助或遇到问题，请在此报告
+  - name: 📧 邮件联系
+    url: mailto:18210768480@139.com
+    about: 直接通过邮件联系我们

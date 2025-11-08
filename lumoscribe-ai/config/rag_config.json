@@ -1,0 +1,40 @@
+{
+  "ollama": {
+    "base_url": "http://localhost:11434",
+    "llm_model": "qwen3:4b",
+    "embed_model": "bge-m3:latest",
+    "timeout": 60,
+    "retry_attempts": 3
+  },
+  "document_processing": {
+    "chunk_size": 800,
+    "chunk_overlap": 200,
+    "supported_extensions": [".txt", ".pdf", ".docx", ".xlsx", ".png", ".jpg", ".jpeg"],
+    "max_file_size_mb": 50
+  },
+  "vector_store": {
+    "embedding_dimension": 1024,
+    "similarity_threshold": 0.7,
+    "max_results": 10
+  },
+  "retrieval": {
+    "search_type": "hybrid",
+    "vector_weight": 0.7,
+    "keyword_weight": 0.3,
+    "top_k": 5
+  },
+  "generation": {
+    "max_tokens": 1024,
+    "temperature": 0.7,
+    "context_window": 4096
+  },
+  "paths": {
+    "testdata_dir": "tests/testdata",
+    "output_dir": "data/rag_output",
+    "report_dir": "data/reports"
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  }
+}

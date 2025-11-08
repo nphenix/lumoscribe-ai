@@ -1,0 +1,411 @@
+# Lumoscribe AI 部署配置
+# 基于Unstructured + LlamaIndex + LangChain 1.0三层架构
+# 企业级文档处理和智能知识库系统部署配置
+
+# 基本配置
+basic:
+  # 应用名称
+  app_name: "Lumoscribe AI"
+  
+  # 版本信息
+  version: "1.0.0"
+  build_number: "20241102"
+  
+  # 环境标识
+  environment: "production"  # development, staging, production
+  
+  # 时区配置
+  timezone: "Asia/Shanghai"
+
+# 服务器配置
+server:
+  # 主机配置
+  host: "0.0.0.0"
+  port: 8000
+  
+  # SSL配置
+  ssl:
+    enabled: false
+    cert_file: ""
+    key_file: ""
+  
+  # CORS配置
+  cors:
+    enabled: true
+    allow_origins:
+      - "*"
+    allow_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "OPTIONS"
+    allow_headers:
+      - "*"
+  
+  # 请求限制
+  rate_limit:
+    enabled: true
+    requests_per_minute: 100
+    burst_size: 20
+
+# 文档处理配置
+document_processing:
+  # 支持的文档类型
+  supported_types:
+    - "pdf"
+    - "docx"
+    - "pptx"
+    - "xlsx"
+    - "txt"
+    - "jpg"
+    - "png"
+    - "jpeg"
+  
+  # 文件大小限制 (MB)
+  max_file_size: 50
+  
+  # 临时文件目录
+  temp_dir: "/tmp/lumoscribe"
+  
+  # OCR配置
+  ocr:
+    enabled: true
+    language: "eng+chi_sim"  # 支持多语言
+    timeout: 30  # 秒
+  
+  # 分块配置
+  chunking:
+    default_chunk_size: 1000
+    default_chunk_overlap: 100
+    max_chunk_size: 5000
+    min_chunk_size: 100
+
+# 向量数据库配置
+vector_database:
+  # 数据库类型
+  type: "chromadb"  # 使用 Chroma 数据库
+  
+  # 连接配置
+  connection:
+    host: "localhost"
+    port: 8000
+    database: "lumoscribe_knowledge_base"
+    collection_name: "documents"
+  
+  # 认证配置
+  auth:
+    enabled: false
+    username: ""
+    password: ""
+    api_key: ""
+  
+  # 性能配置
+  performance:
+    batch_size: 100
+    timeout: 30
+    max_retries: 3
+
+# LLM配置
+llm:
+  # 模型提供商
+  provider: "openai"  # openai, anthropic, google, local
+  
+  # 模型配置
+  model:
+    name: "gpt-3.5-turbo"
+    temperature: 0.7
+    max_tokens: 1000
+    top_p: 1.0
+  
+  # API配置
+  api:
+    base_url: "http://localhost:11434"  # 使用Ollama本地API
+    api_key: ""  # Ollama不需要API Key
+    timeout: 30
+  
+  # 本地模型配置（可选）
+  local:
+    enabled: false
+    model_path: "/models/llama-2-7b-chat"
+    device: "cuda"  # cpu, cuda, mps
+
+# 缓存配置
+cache:
+  # 缓存类型
+  type: "redis"  # redis, memory, file
+  
+  # Redis配置
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    password: ""
+    ssl: false
+  
+  # 缓存策略
+  strategy:
+    ttl: 300  # 秒
+    max_size_mb: 100
+    eviction_policy: "lru"  # lru, fifo, lfu
+
+# 日志配置
+logging:
+  # 日志级别
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # 文件配置
+  file:
+    enabled: true
+    path: "/var/log/lumoscribe/app.log"
+    max_size: "100MB"
+    backup_count: 5
+  
+  # 控制台输出
+  console:
+    enabled: true
+    color: true
+
+# 监控和指标
+monitoring:
+  # Prometheus配置
+  prometheus:
+    enabled: true
+    port: 9090
+    path: "/metrics"
+  
+  # 健康检查
+  health_check:
+    enabled: true
+    path: "/health"
+    interval: 30  # 秒
+  
+  # 性能监控
+  performance:
+    enabled: true
+    collection_interval: 60  # 秒
+    slow_query_threshold: 1.0  # 秒
+
+# 安全配置
+security:
+  # JWT配置
+  jwt:
+    secret_key: "${JWT_SECRET_KEY}"
+    algorithm: "HS256"
+    access_token_expire_minutes: 30
+    refresh_token_expire_days: 7
+  
+  # API密钥
+  api_key:
+    enabled: true
+    header_name: "X-API-Key"
+  
+  # 内容安全
+  content_filter:
+    enabled: true
+    blocked_keywords:
+      - "暴力"
+      - "色情"
+      - "政治敏感"
+  
+  # 数据加密
+  encryption:
+    enabled: true
+    algorithm: "AES-256-CBC"
+
+# 邮件配置（可选）
+email:
+  enabled: false
+  smtp:
+    host: "smtp.gmail.com"
+    port: 587
+    username: ""
+    password: ""
+    use_tls: true
+  from_address: "noreply@lumoscribe.ai"
+
+# 第三方集成
+integrations:
+  # Slack通知
+  slack:
+    enabled: false
+    webhook_url: ""
+    channel: "#alerts"
+  
+  # Webhook
+  webhooks:
+    enabled: false
+    endpoints: []
+  
+  # 分析工具
+  analytics:
+    enabled: false
+    provider: "google_analytics"
+    tracking_id: ""
+
+# 备份和恢复
+backup:
+  # 自动备份
+  auto_backup:
+    enabled: true
+    schedule: "0 2 * * *"  # 每天凌晨2点
+    retention_days: 30
+  
+  # 备份存储
+  storage:
+    type: "local"  # local, s3, gcs
+    path: "/backup/lumoscribe"
+  
+  # 恢复配置
+  recovery:
+    enabled: true
+    max_recovery_time: 3600  # 秒
+
+# 开发和调试
+development:
+  # 调试模式
+  debug: false
+  
+  # 重载配置
+  hot_reload: true
+  
+  # 开发工具
+  dev_tools:
+    enabled: false
+    swagger_ui: true
+    debug_toolbar: false
+
+# 资源限制
+resources:
+  # 内存限制
+  memory:
+    max_mb: 4096
+    warning_threshold: 0.8  # 80%
+  
+  # CPU限制
+  cpu:
+    max_cores: 4
+    warning_threshold: 0.8  # 80%
+  
+  # 磁盘空间
+  disk:
+    max_gb: 100
+    warning_threshold: 0.8  # 80%
+
+# 部署配置
+deployment:
+  # 部署模式
+  mode: "single"  # single, cluster, kubernetes
+  
+  # 更新策略
+  update_strategy:
+    type: "rolling"  # rolling, blue_green, canary
+    max_unavailable: "25%"
+    max_surge: "25%"
+  
+  # 回滚配置
+  rollback:
+    enabled: true
+    max_revision: 5
+    auto_rollback: true
+
+# 环境变量映射
+environment_variables:
+  - name: "OPENAI_API_KEY"
+    description: "OpenAI API密钥"
+    required: true
+    masked: true
+  
+  - name: "JWT_SECRET_KEY"
+    description: "JWT密钥"
+    required: true
+    masked: true
+  
+  - name: "DATABASE_URL"
+    description: "数据库连接URL"
+    required: false
+    masked: false
+  
+  - name: "REDIS_URL"
+    description: "Redis连接URL"
+    required: false
+    masked: false
+
+# 健康检查配置
+health_checks:
+  # 数据库连接
+  database:
+    enabled: true
+    timeout: 5
+  
+  # 向量数据库
+  vector_db:
+    enabled: true
+    timeout: 10
+  
+  # LLM服务
+  llm_service:
+    enabled: true
+    timeout: 15
+  
+  # 存储服务
+  storage:
+    enabled: true
+    timeout: 5
+
+# 性能优化配置
+performance_optimization:
+  # 缓存预热
+  cache_warming:
+    enabled: true
+    schedule: "0 1 * * *"  # 每天凌晨1点
+  
+  # 数据库连接池
+  connection_pool:
+    max_connections: 20
+    min_connections: 5
+    timeout: 30
+  
+  # 异步任务
+  async_tasks:
+    enabled: true
+    worker_count: 4
+    queue_size: 100
+
+# 多租户配置（可选）
+multi_tenant:
+  enabled: false
+  isolation_level: "database"  # database, schema, row
+  tenant_header: "X-Tenant-ID"
+
+# 国际化配置
+i18n:
+  enabled: true
+  default_language: "zh-CN"
+  supported_languages:
+    - "zh-CN"
+    - "en-US"
+    - "ja-JP"
+    - "ko-KR"
+
+# 自定义配置
+custom:
+  # 业务特定配置
+  business_rules:
+    max_documents_per_user: 1000
+    max_query_per_day: 100
+  
+  # UI配置
+  ui:
+    theme: "light"
+    logo_url: ""
+    custom_css: ""
+  
+  # 分析配置
+  analytics:
+    enabled: true
+    tracking_id: ""
+    event_tracking: true

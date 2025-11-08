@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""
+修正版的 unstructured 功能测试
+"""
+
+def test_imports():
+    """测试所有必要的导入"""
+    print("=== 测试 unstructured 导入 ===")
+    
+    # 测试主包导入
+    try:
+        import unstructured
+        # 使用不同的方法获取版本信息
+        try:
+            version = unstructured.__version__
+            print(f"✅ unstructured 主包: 版本 {version}")
+        except AttributeError:
+            # 如果 __version__ 不存在，尝试其他方法
+            try:
+                import pkg_resources
+                version = pkg_resources.get_distribution("unstructured").version
+                print(f"✅ unstructured 主包: 版本 {version}")
+            except:
+                print("✅ unstructured 主包导入成功（无法获取版本）")
+    except ImportError as e:
+        print(f"❌ unstructured 导入失败: {e}")
+        return False
+    
+    # 测试分区功能导入
+    formats = ["csv", "docx", "pdf", "pptx", "xlsx", "text", "html", "email"]
+    
+    for format_name in formats:
+        try:
+            module_name = f"unstructured.partition.{format_name}"
+            module = __import__(module_name, fromlist=["dummy"])
+            print(f"✅ {module_name} 导入成功")
+            
+            # 尝试导入分区函数
+            try:
+                func_name = f"partition_{format_name}"
+                func = getattr(module, func_name)
+                print(f"   ✅ {func_name} 函数可用")
+            except AttributeError:
+                print(f"   ⚠️  {func_name} 函数不存在")
+                
+        except ImportError as e:
+            print(f"❌ {module_name} 导入失败: {e}")
+    
+    return True
+
+def test_partition_functions():
+    """测试实际的分区功能"""
+    print("\n=== 测试分区功能 ===")
+    
+    # 创建简单的测试文件
+    test_content = {
+        'test.txt': '这是一个测试文本文件。\n包含多行内容。',
+        'test.csv': '姓名,年龄,邮箱\n张三,30,zhangsan@example.com\n李四,25,lisi@example.com'
+    }
+    
+    for filename, content in test_content.items():
+        try:
+            with open(filename, 'w', encoding='utf-8') as f:
+                f.write(content)
+            print(f"✅ 创建测试文件: {filename}")
+        except Exception as e:
+            print(f"❌ 创建 {filename} 失败: {e}")
+    
+    # 测试文本分区
+    try:
+        from unstructured.partition.text import partition_text
+        elements = partition_text(filename='test.txt')
+        print(f"✅ 文本分区成功: 提取了 {len(elements)} 个元素")
+        for i, elem in enumerate(elements[:2]):  # 只显示前两个元素
+            print(f"   元素 {i+1}: {elem.text[:50]}...")
+    except Exception as e:
+        print(f"❌ 文本分区失败: {e}")
+    
+    # 测试CSV分区
+    try:
+        from unstructured.partition.csv import partition_csv
+        elements = partition_csv(filename='test.csv')
+        print(f"✅ CSV分区成功: 提取了 {len(elements)} 个元素")
+    except Exception as e:
+        print(f"❌ CSV分区失败: {e}")
+    
+    return True
+
+def check_version_alternative():
+    """检查版本的替代方法"""
+    print("\n=== 检查版本信息 ===")
+    
+    methods = [
+        ("pkg_resources", 
+         "import pkg_resources; print(pkg_resources.get_distribution('unstructured').version)"),
+        
+        ("importlib.metadata (Python 3.8+)", 
+         "from importlib.metadata import version; print(version('unstructured'))"),
+        
+        ("pip show command", 
+         "import subprocess; result = subprocess.run(['pip', 'show', 'unstructured'], capture_output=True, text=True); print([line for line in result.stdout.split('\\n') if 'Version' in line][0])")
+    ]
+    
+    for method_name, code in methods:
+        try:
+            print(f"尝试 {method_name}...")
+            exec(code)
+        except Exception as e:
+            print(f"❌ {method_name} 失败: {e}")
+
+if __name__ == "__main__":
+    print("测试当前 unstructured 安装...")
+    
+    # 先检查版本
+    check_version_alternative()
+    
+    if test_imports():
+        print("\n✅ 导入测试通过")
+    else:
+        print("\n❌ 导入测试失败")
+    
+    test_partition_functions()
+    
+    print("\n测试完成！")

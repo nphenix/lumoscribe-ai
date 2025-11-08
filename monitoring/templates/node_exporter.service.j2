@@ -1,0 +1,23 @@
+[Unit]
+Description=Node Exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+Type=simple
+ExecStart=/opt/monitoring/node_exporter/node_exporter \
+    --web.listen-address=127.0.0.1:{{ node_exporter_port }} \
+    --collector.systemd \
+    --collector.processes
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectHome=true
+ReadWritePaths=/var/lib/node_exporter
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,116 @@
+{
+    "plugin": {
+        "name": "Kilo Code Author Replacement Plugin",
+        "version": "1.0.0",
+        "author": "于海",
+        "email": "18210768480@139.com",
+        "description": "自动检测和替换文档中的作者信息"
+    },
+    "rules": {
+        "task_update_monitor": {
+            "enabled": true,
+            "priority": 105,
+            "description": "任务更新监控：确保TODO列表及时更新",
+            "filePatterns": [
+                "*.md"
+            ],
+            "includePaths": [
+                "docs/PROCESS_CONTROL/"
+            ],
+            "excludePaths": [],
+            "monitoring": {
+                "todo_files": [
+                    "PROJECT_TODOS.md"
+                ],
+                "check_frequency": "daily",
+                "last_updated_field": true
+            },
+            "warningMessage": "📅 提醒：检测到TODO列表可能需要更新，请检查任务状态是否准确"
+        },
+        "global_document_control": {
+            "enabled": true,
+            "priority": 110,
+            "description": "全局规则：过程控制文档和测试验证代码不创建在主仓库中",
+            "filePatterns": [
+                "*.md",
+                "*.txt",
+                "*.py",
+                "*.sh",
+                "*.yml",
+                "*.yaml"
+            ],
+            "includePaths": [
+                "docs/PROCESS_CONTROL/",
+                "docs/TEST_VERIFICATION/",
+                "devops/process-control/",
+                "devops/test-verification/"
+            ],
+            "excludePaths": [
+                "docs/",
+                "services/",
+                "lumoscribe/",
+                "monitoring/",
+                "pipelines/",
+                "deployments/"
+            ],
+            "warningMessage": "⚠️ 警告：过程控制文档和测试验证代码不应放在主仓库的公开目录中，请使用专用的私有目录"
+        },
+        "author_replacement": {
+            "enabled": true,
+            "priority": 100,
+            "condaEnvironment": "C:\\Users\\nphen\\.conda\\envs\\lumoscribe-ai",
+            "powerShellFriendly": true,
+            "filePatterns": [
+                "*.md",
+                "*.txt",
+                "*.rst"
+            ],
+            "includePaths": [
+                "docs/核心文档体系/",
+                "docs/详细设计文档体系/",
+                "docs/开发与运维/"
+            ],
+            "excludePaths": [
+                "docs/ARCHIVE/",
+                "docs/导航文件/",
+                "docs/PROCESS_CONTROL/",
+                "docs/TEST_VERIFICATION/"
+            ]
+        },
+        "document_structure": {
+            "enabled": true,
+            "priority": 90,
+            "condaEnvironment": "C:\\Users\\nphen\\.conda\\envs\\lumoscribe-ai",
+            "archiveDirectory": "docs/ARCHIVE",
+            "maxDocumentLines": 5000,
+            "requiredDocuments": [
+                "SRS_*.md",
+                "HLD_*.md",
+                "FDD_*.md"
+            ],
+            "navigationFiles": [
+                "README.md"
+            ],
+            "filePatterns": [
+                "*.md"
+            ],
+            "includePaths": [
+                "docs/核心文档体系/",
+                "docs/详细设计文档体系/",
+                "docs/开发与运维/"
+            ],
+            "excludePaths": [
+                "docs/ARCHIVE/",
+                "docs/导航文件/",
+                "docs/PROCESS_CONTROL/",
+                "docs/TEST_VERIFICATION/"
+            ]
+        }
+    },
+    "settings": {
+        "autoFix": false,
+        "showWarnings": true,
+        "backupBeforeFix": true,
+        "encoding": "utf-8"
+    }
+}

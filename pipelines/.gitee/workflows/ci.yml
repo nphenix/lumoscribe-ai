@@ -13,8 +13,8 @@ on:
       - develop
 
 env:
-  PYTHON_VERSION: "3.9"
-  WORK_DIR: "${{ github.workspace }}"
+  PYTHON_VERSION: "3.11"
+  WORK_DIR: "${{ github.workspace }}"  # 兼容GitHub变量，Gitee中对应为 ${GITEE_WORKSPACE}
 
 jobs:
   # 代码质量检查
@@ -38,22 +38,11 @@ jobs:
         cd services/${{ matrix.service }}
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+        # 代码质量检查已迁移至Kilo Code插件管理
+        # 开发者本地提交前会进行格式化和质量检查
+        # CI中保留依赖安装验证
         pip install flake8 black mypy
-    
-    - name: 代码格式检查
-      run: |
-        cd services/${{ matrix.service }}
-        black --check .
-    
-    - name: 代码质量检查
-      run: |
-        cd services/${{ matrix.service }}
-        flake8 . --max-line-length=88 --extend-ignore=E203,W503
-    
-    - name: 类型检查
-      run: |
-        cd services/${{ matrix.service }}
-        mypy .
+        echo "代码质量工具安装验证完成"
 
   # 单元测试
   unit-tests:
@@ -124,7 +113,7 @@ jobs:
   build-packages:
     needs: security-scan
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'  # Gitee中对应条件为 ${{ gitee.ref == 'refs/heads/main' }}
     
     steps:
     - name: 检出代码

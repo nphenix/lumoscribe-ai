@@ -1,0 +1,140 @@
+# Lumoscribe AI 核心依赖
+# 基于参考项目版本优化的核心依赖
+
+# AI和机器学习框架 (使用 LangChain 1.0 框架版本 - 多模型支持)
+langchain==1.0.3
+langchain-core==1.0.2
+langchain-community==0.2.10
+langchain-openai==1.0.2
+langchain-ollama==1.0.2
+pydantic==2.9.2
+pydantic-settings==2.6.1
+typing-extensions==4.12.2
+packaging==24.1
+pyyaml==6.0.2
+tenacity==9.0.0
+jsonpatch==1.33
+
+# OCR相关 (基于 PaddleOCR 版本)
+paddleocr==2.7.0.3
+opencv-python==4.8.1.78
+opencv-contrib-python==4.8.1.78
+Pillow==10.1.0
+paddlepaddle==2.6.2
+shapely==2.0.0
+scikit-image==0.21.0
+pyclipper==1.3.0
+lmdb==1.4.1
+tqdm==4.66.1
+numpy==1.26.4
+rapidfuzz==2.0.1
+cython==3.0.0
+albumentations==1.3.0
+albucore==0.1.0
+
+# Web框架和API
+fastapi
+uvicorn
+requests
+flask
+
+# 数据库
+sqlalchemy
+psycopg2-binary
+redis
+
+# LLM SDK
+openai
+anthropic
+
+# MCP (Model Context Protocol) 相关 - 用于 AI 代理集成 (使用最新版本)
+fastmcp
+httpx
+
+# 向量数据库 (使用 Chroma)
+chromadb==1.3.0
+
+# 全文搜索引擎
+whoosh==2.7.4
+elasticsearch==8.10.0
+
+# 图数据库 (新增)
+neo4j==5.14.0
+py2neo==2021.2.5
+networkx==3.1.0
+
+# Word模板处理 (新增)
+docxtpl==0.17.0
+
+# AI模型管理 (新增)
+mlflow==2.8.0
+onnxruntime==1.16.0
+
+# 安全增强 (新增)
+bcrypt==4.0.1
+
+# 监控增强 (新增)
+prometheus-client==0.17.0
+
+# 测试增强 (新增)
+pytest-asyncio==0.21.0
+
+# 文档处理 (新增)
+python-docx==0.8.11
+PyPDF2==3.0.1
+openpyxl==3.1.2
+PyMuPDF==1.23.21
+pandas==1.3.0
+
+# Unstructured文档处理库 (升级到0.18.15)
+unstructured==0.18.15
+unstructured-pdf==0.18.15
+unstructured-docx==0.18.15
+unstructured-xlsx==0.18.15
+unstructured-pptx==0.18.15
+unstructured-csv==0.18.15
+
+# LlamaIndex向量数据库集成 (使用 Chroma)
+llama-index==0.14.7
+llama-index-embeddings-langchain==0.1.8
+llama-index-llms-langchain==0.1.6
+llama-index-vector-stores-chroma==0.5.3
+
+# LlamaIndex Ollama集成 (本地模型支持)
+llama-index-llms-ollama==0.2.0
+llama-index-embeddings-ollama==0.2.0
+
+# 任务队列 (基于参考版本)
+celery==5.3.4
+kombu==5.3.4
+
+# 配置管理
+python-dotenv==1.0.0
+
+# 日志和监控
+structlog==23.2.0
+
+# 测试框架
+pytest==8.0.0
+
+# 代码质量
+black==23.11.0
+flake8==6.1.0
+mypy==1.18.1
+
+# 安全
+safety
+cryptography==42.0.4
+pyjwt==2.8.0
+
+# 工具库
+click==8.1.7
+python-dateutil==2.8.2
+
+# CLI增强库 (新增)
+rich==13.7.1
+questionary==2.0.1
+typer[all]==0.12.3
+
+# 开发工具
+jupyter==1.0.0

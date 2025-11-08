@@ -40,12 +40,21 @@
         virtualenv: "{{ venv_dir }}"
         virtualenv_command: /usr/bin/python3 -m venv
 
-    - name: 安装服务包
+    - name: 安装服务包（从PyPI）
       pip:
         name: "{{ item }}"
         virtualenv: "{{ venv_dir }}"
         extra_args: "--index-url {{ private_pypi_url | default('https://pypi.org/simple') }}"
       loop: "{{ services }}"
+      when: build_from_source is not defined or not build_from_source
+
+    - name: 安装服务包（从源码）
+      pip:
+        name: "{{ project_dir }}/services/{{ item }}"
+        virtualenv: "{{ venv_dir }}"
+        editable: yes
+      loop: "{{ services }}"
+      when: build_from_source is defined and build_from_source
 
     - name: 配置Supervisor
       template:
@@ -58,13 +67,28 @@
         src: env.conf.j2
         dest: "{{ project_dir }}/.env"
       vars:
-        env_file: "{{ project_dir }}/.env"
+        python_path: "{{ venv_dir }}/bin/python"
+        project_dir: "{{ project_dir }}"
+        log_level: "{{ log_level | default('INFO') }}"
+        rag_service_port: "{{ rag_service_port | default(8080) }}"
+        ocr_service_port: "{{ ocr_service_port | default(8081) }}"
+        mcp_service_port: "{{ mcp_service_port | default(8082) }}"
+        doc_service_port: "{{ doc_service_port | default(8083) }}"
+        database_url: "{{ database_url }}"
+        redis_url: "{{ redis_url }}"
 
     - name: 启动服务
       supervisorctl:
         name: "{{ project_name }}-{{ item }}"
         state: started
       loop: "{{ services }}"
+      ignore_errors: yes
+      register: service_start_result
+
+    - name: 检查服务启动结果
+      fail:
+        msg: "服务启动失败: {{ service_start_result.results | map('extract', 'item') | list }}"
+      when: service_start_result is failed and service_start_result.results | selectattr('failed') | list | length > 0
 
     - name: 验证服务状态
       uri:
@@ -72,10 +96,10 @@
         timeout: 10
         status_code: 200
       loop:
-        - { name: "rag-service", port: 8080 }
-        - { name: "ocr-service", port: 8081 }
-        - { name: "mcp-service", port: 8082 }
-        - { name: "doc-generator", port: 8083 }
+        - { name: "rag-service", port: "{{ rag_service_port | default(8080) }}" }
+        - { name: "ocr-service", port: "{{ ocr_service_port | default(8081) }}" }
+        - { name: "mcp-service", port: "{{ mcp_service_port | default(8082) }}" }
+        - { name: "doc-generator", port: "{{ doc_service_port | default(8083) }}" }
       retries: 3
       delay: 5
 

@@ -1,0 +1,52 @@
+# Prometheus配置文件
+# 基于Phase 1监控系统设计的详细配置
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'lumoscribe-ai-dev'
+    environment: 'development'
+
+rule_files:
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - localhost:9093
+
+# 服务发现配置
+scrape_configs:
+  # Prometheus自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    
+  # 系统指标监控
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['localhost:9100']
+    scrape_interval: 10s
+    
+  # Lumoscribe AI微服务监控
+  - job_name: 'lumoscribe-ai'
+    static_configs:
+      - targets:
+        - localhost:8001  # rag-service
+        - localhost:8002  # ocr-service  
+        - localhost:8003  # mcp-service
+        - localhost:8004  # doc-service
+        - localhost:8000  # main-app
+    metrics_path: /metrics
+    scrape_interval: 10s
+    params:
+      format: ['prometheus']
+    
+  # Grafana监控
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['localhost:3000']
+    metrics_path: /api/metrics
+    scrape_interval: 30s

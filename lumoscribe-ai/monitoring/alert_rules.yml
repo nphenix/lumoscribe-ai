@@ -1,0 +1,125 @@
+# Prometheus告警规则配置
+# 基于Phase 1监控系统设计的详细告警规则
+
+groups:
+  - name: lumoscribe-ai-alerts
+    rules:
+      # 服务可用性告警
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: "{{ $labels.job }}"
+        annotations:
+          summary: "服务 {{ $labels.instance }} {{ $labels.job }} 已停止"
+          description: "服务 {{ $labels.instance }} 上的 {{ $labels.job }} 已停止超过1分钟"
+          runbook_url: "https://lumoscribe.ai/runbooks/service-down"
+
+      # CPU使用率告警（增强版本）
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          metric: cpu_usage
+        annotations:
+          summary: "CPU使用率过高"
+          description: "{{ $labels.instance }} 的CPU使用率超过80%（当前值: {{ $value }}%）"
+          runbook_url: "https://lumoscribe.ai/runbooks/high-cpu"
+
+      # 内存使用率告警（增强版本）
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          metric: memory_usage
+        annotations:
+          summary: "内存使用率过高"
+          description: "{{ $labels.instance }} 的内存使用率超过85%（当前值: {{ $value }}%）"
+          runbook_url: "https://lumoscribe.ai/runbooks/high-memory"
+
+      # 磁盘空间告警（增强版本）
+      - alert: LowDiskSpace
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          metric: disk_usage
+        annotations:
+          summary: "磁盘空间不足"
+          description: "{{ $labels.instance }} 的磁盘使用率超过90%（当前值: {{ $value }}%）"
+          runbook_url: "https://lumoscribe.ai/runbooks/low-disk"
+
+      # HTTP错误率告警（增强版本）
+      - alert: HighHTTPErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+          metric: http_error_rate
+        annotations:
+          summary: "HTTP错误率过高"
+          description: "{{ $labels.instance }} 的HTTP错误率超过10%（当前值: {{ $value | humanizePercentage }}）"
+          runbook_url: "https://lumoscribe.ai/runbooks/http-errors"
+
+      # 响应时间告警（增强版本）
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 3
+        for: 5m
+        labels:
+          severity: warning
+          metric: response_time
+        annotations:
+          summary: "响应时间过长"
+          description: "{{ $labels.instance }} 的95分位响应时间超过3秒（当前值: {{ $value | humanizeDuration }}）"
+          runbook_url: "https://lumoscribe.ai/runbooks/high-response-time"
+
+      # LangChain相关告警（新增）
+      - alert: LangChainErrorRate
+        expr: rate(langchain_errors_total[5m]) / rate(langchain_requests_total[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+          component: langchain
+        annotations:
+          summary: "LangChain错误率过高"
+          description: "LangChain错误率超过5%（当前值: {{ $value | humanizePercentage }}）"
+          runbook_url: "https://lumoscribe.ai/runbooks/langchain-errors"
+
+      # LLM API调用告警（新增）
+      - alert: LLMAPILimitExceeded
+        expr: rate(llm_api_errors_total{error_type="rate_limit"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          component: llm
+        annotations:
+          summary: "LLM API调用限制"
+          description: "LLM API调用达到速率限制"
+          runbook_url: "https://lumoscribe.ai/runbooks/llm-rate-limit"
+
+      # Redis连接告警（新增）
+      - alert: RedisConnectionFailed
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: redis
+        annotations:
+          summary: "Redis连接失败"
+          description: "Redis连接失败，可能影响缓存和队列功能"
+          runbook_url: "https://lumoscribe.ai/runbooks/redis-connection"
+
+      # 数据库连接告警（新增）
+      - alert: DatabaseConnectionFailed
+        expr: db_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: database
+        annotations:
+          summary: "数据库连接失败"
+          description: "数据库连接失败，影响数据持久化功能"
+          runbook_url: "https://lumoscribe.ai/runbooks/database-connection"

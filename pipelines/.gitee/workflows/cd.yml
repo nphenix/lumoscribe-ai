@@ -6,44 +6,42 @@ on:
     workflows: ["AI文档系统CI流水线"]
     types:
       - completed
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: |
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_sha == github.sha  # Gitee中对应为 gitee.event.workflow_run
 
 env:
-  DEPLOYMENT_ENV: ${{ github.ref == 'refs/heads/main' && 'prod' || 'test' }}
+  PYTHON_VERSION: "3.11"
+  DEPLOYMENT_ENV: ${{ github.ref == 'refs/heads/main' && 'prod' || 'test' }}  # Gitee中对应为 ${{ gitee.ref }}
   ANSIBLE_HOST_KEY_CHECKING: false
 
 jobs:
   # 部署到测试环境
   deploy-test:
     runs-on: ubuntu-latest
-    if: github.ref != 'refs/heads/main'
-    needs: build-packages
+    if: github.ref != 'refs/heads/main'  # Gitee中对应为 gitee.ref
+    needs: unit-tests
     
     steps:
     - name: 检出代码
       uses: actions/checkout@v2
     
-    - name: 下载构建产物
-      uses: actions/download-artifact@v2
-      with:
-        name: python-packages
-        path: packages/
-    
-    - name: 部署到测试环境
+    - name: 部署到测试环境（源码构建）
       run: |
         ansible-playbook -i deployments/test/inventory.ini \
           deployments/scripts/deploy.yml \
-          --extra-vars "env=test"
+          --extra-vars "env=test build_from_source=true"
     
     - name: 运行集成测试
       run: |
         ansible-playbook -i deployments/test/inventory.ini \
-          deployments/scripts/integration-tests.yml
+          deployments/scripts/run-tests.yml \
+          --extra-vars "env=test"
 
   # 部署到生产环境
   deploy-prod:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'  # Gitee中对应为 gitee.ref
     needs: build-packages
     environment: production
     permissions:
@@ -100,16 +98,24 @@ jobs:
     - name: 安装文档工具
       run: |
         python -m pip install --upgrade pip
-        pip install mkdocs
+        pip install mkdocs==1.5.0
     
     - name: 构建文档网站
       run: |
         cd docs
         mkdocs build
     
+    - name: 配置SSH密钥
+      run: |
+        mkdir -p ~/.ssh
+        echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_rsa
+        chmod 600 ~/.ssh/id_rsa
+        ssh-keyscan docs-server >> ~/.ssh/known_hosts
+        chmod 644 ~/.ssh/known_hosts
+    
     - name: 部署到文档服务器
       run: |
-        rsync -avz docs/site/ docs-server:/var/www/lumoscribe-ai/
+        rsync -avz -e "ssh -i ~/.ssh/id_rsa" docs/site/ docs-server:/var/www/lumoscribe-ai/
     
     - name: 验证文档部署
       run: |
@@ -118,7 +124,7 @@ jobs:
   # 监控和告警配置
   setup-monitoring:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'  # Gitee中对应为 gitee.ref
     
     steps:
     - name: 检出代码

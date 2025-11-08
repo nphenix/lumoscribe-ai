@@ -1,0 +1,76 @@
+---
+# Ansible备份脚本
+- name: Lumoscribe AI服务备份
+  hosts: "{{ env }}"
+  become: yes
+  vars:
+    project_name: "lumoscribe-ai"
+    project_dir: "/opt/{{ project_name }}"
+    backup_dir: "/opt/{{ project_name }}_backup"
+    timestamp: "{{ ansible_date_time.iso8601 }}"
+
+  pre_tasks:
+    - name: 创建备份目录
+      file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: 停止服务进行一致性备份
+      supervisorctl:
+        name: "{{ project_name }}-{{ item }}"
+        state: stopped
+      loop: "{{ services }}"
+      ignore_errors: yes
+
+  tasks:
+    - name: 备份当前代码
+      shell: |
+        rm -rf {{ backup_dir }}_old 2>/dev/null || true
+        mv {{ backup_dir }} {{ backup_dir }}_old 2>/dev/null || true
+        cp -r {{ project_dir }} {{ backup_dir }}
+      args:
+        creates: "{{ backup_dir }}"
+
+    - name: 备份数据库（如果存在）
+      shell: |
+        pg_dump {{ database_url }} > {{ backup_dir }}/database_backup.sql 2>/dev/null || \
+        echo "数据库备份失败或不需要" > {{ backup_dir }}/database_status.txt
+      when: database_url is defined and database_url != ""
+      ignore_errors: yes
+
+    - name: 备份配置文件
+      shell: |
+        cp /etc/supervisor/conf.d/{{ project_name }}.conf {{ backup_dir }}/supervisor.conf.bak 2>/dev/null || \
+        echo "Supervisor配置备份失败" > {{ backup_dir }}/supervisor_status.txt
+      ignore_errors: yes
+
+    - name: 记录备份信息
+      shell: |
+        echo "备份时间: {{ timestamp }}" > {{ backup_dir }}/backup_info.txt
+        echo "项目版本: {{ git_version | default('unknown') }}" >> {{ backup_dir }}/backup_info.txt
+        echo "环境: {{ env }}" >> {{ backup_dir }}/backup_info.txt
+
+    - name: 重启服务
+      supervisorctl:
+        name: "{{ project_name }}-{{ item }}"
+        state: started
+      loop: "{{ services }}"
+
+    - name: 验证服务状态
+      uri:
+        url: "http://localhost:{{ item.port }}/health"
+        timeout: 10
+        status_code: 200
+      loop:
+        - { name: "rag-service", port: "{{ rag_service_port | default(8080) }}" }
+        - { name: "ocr-service", port: "{{ ocr_service_port | default(8081) }}" }
+        - { name: "mcp-service", port: "{{ mcp_service_port | default(8082) }}" }
+        - { name: "doc-generator", port: "{{ doc_service_port | default(8083) }}" }
+      retries: 3
+      delay: 5
+
+  post_tasks:
+    - name: 记录备份日志
+      shell: |
+        echo "$(date '+%Y-%m-%d %H:%M:%S') - 备份完成 - {{ env }}" >> /var/log/{{ project_name }}/backup.log

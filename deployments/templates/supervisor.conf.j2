@@ -1,0 +1,45 @@
+; Supervisor配置文件模板 - 安全版本
+; 为Lumoscribe AI项目生成Supervisor配置
+
+{% for service in services %}
+[program:{{ project_name }}-{{ service }}]
+command={{ python_path }} -m services.{{ service }}
+directory={{ project_dir }}
+autostart=true
+autorestart=true
+stderr_logfile=/var/log/{{ project_name }}/{{ service }}-error.log
+stdout_logfile=/var/log/{{ project_name }}/{{ service }}-access.log
+environment=PATH="{{ venv_dir }}/bin",PROJECT_DIR="{{ project_dir }}",LOG_LEVEL="{{ log_level }}"
+user={{ app_user | default('www-data') }}
+stopsignal=INT
+stopwaitsecs=10
+killasgroup=true
+stopasgroup=true
+redirect_stderr=true
+stdout_logfile_maxbytes=10MB
+stderr_logfile_maxbytes=10MB
+stdout_logfile_backups=5
+stderr_logfile_backups=5
+
+{% endfor %}
+
+; Supervisor Web管理界面（安全配置）
+[inet_http_server]
+port=127.0.0.1:9001
+username={{ supervisor_user | default('admin') }}
+password={{ supervisor_password | vault_encrypt }}
+
+[supervisor]
+logfile=/var/log/{{ project_name }}/supervisor.log
+logfile_maxbytes=50MB
+logfile_backups=10
+loglevel={{ log_level }}
+pidfile=/var/run/supervisor.pid
+nodaemon=false
+minfds=1024
+minprocs=200
+umask=022
+user={{ app_user | default('www-data') }}
+directory={{ project_dir }}
+nocleanup=true
+strip_ansi=false
